@@ -31,13 +31,28 @@ app.use(cors({
     if (allowedOrigins.includes(normalizedOrigin) || normalizedOrigin === deployedFrontendOrigin) {
       return callback(null, true);
     }
-    return callback(new Error('Origin not allowed by CORS'));
+    const error = new Error('Origin not allowed by CORS');
+    error.status = 403;
+    return callback(error);
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
 app.use(express.json());
+
+app.get('/', (_req, res) => {
+  res.json({
+    name: 'Invoice Generator API',
+    status: 'ok',
+    endpoints: {
+      health: 'GET /api/health',
+      auth: '/api/auth',
+      clients: '/api/clients',
+      invoices: '/api/invoices',
+    },
+  });
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/clients', clientRoutes);
@@ -48,6 +63,32 @@ app.get('/api/health', (_req, res) => {
     status: 'ok',
     storage: process.env.STORAGE_MODE === 'local-json' ? 'local-json' : 'mongodb',
   });
+});
+
+app.use((req, res) => {
+  res.status(404).json({ message: 'Route not found', path: req.originalUrl });
+});
+
+app.use((error, _req, res, next) => {
+  if (res.headersSent) return next(error);
+
+  const status = error.type === 'entity.parse.failed'
+    ? 400
+    : Number.isInteger(error.status) && error.status >= 400 && error.status < 500
+      ? error.status
+      : 500;
+
+  if (status >= 500) console.error('Unhandled request error:', error);
+
+  const message = status === 400
+    ? 'Invalid JSON request body'
+    : status === 403
+      ? 'Origin not allowed by CORS'
+      : status >= 500
+        ? 'Internal server error'
+        : error.message;
+
+  return res.status(status).json({ message });
 });
 
 const port = process.env.PORT || 5000;
