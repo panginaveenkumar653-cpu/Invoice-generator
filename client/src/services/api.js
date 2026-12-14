@@ -6,7 +6,9 @@ const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 const apiOrigin = configuredApiUrl
   ? configuredApiUrl.replace(/\/+$/, '')
   : 'https://invoice-generator-backend-db8p.onrender.com';
-export const API_BASE_URL = apiOrigin;
+export const API_BASE_URL = apiOrigin.endsWith('/api')
+  ? apiOrigin.slice(0, -4)
+  : apiOrigin;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
