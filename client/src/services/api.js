@@ -2,7 +2,11 @@ import axios from 'axios';
 
 export const TOKEN_STORAGE_KEY = 'token';
 export const USER_STORAGE_KEY = 'user';
-export const API_BASE_URL = "https://invoice-generator-backend-db8p.onrender.com/api";
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+const apiOrigin = configuredApiUrl
+  ? configuredApiUrl.replace(/\/+$/, '')
+  : 'https://invoice-generator-backend-db8p.onrender.com';
+export const API_BASE_URL = `${apiOrigin}/api`;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
