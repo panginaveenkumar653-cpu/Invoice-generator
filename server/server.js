@@ -22,13 +22,18 @@ const allowedOrigins = (process.env.ALLOWED_ORIGIN || '')
 const allowAllInDevelopment = process.env.NODE_ENV !== 'production' && allowedOrigins.length === 0;
 
 const deployedFrontendOrigin = 'https://invoice-generator-frontend-ru47.onrender.com';
+const localFrontendOrigin = 'http://127.0.0.1:5173';
+const frontendOrigin = (process.env.FRONTEND_URL
+  || (process.env.NODE_ENV === 'production' ? deployedFrontendOrigin : localFrontendOrigin))
+  .trim()
+  .replace(/\/+$/, '');
 
 app.use(cors({
   origin(origin, callback) {
     if (!origin || allowAllInDevelopment) return callback(null, true);
 
     const normalizedOrigin = normalizeOrigin(origin);
-    if (allowedOrigins.includes(normalizedOrigin) || normalizedOrigin === deployedFrontendOrigin) {
+    if (allowedOrigins.includes(normalizedOrigin) || normalizedOrigin === frontendOrigin) {
       return callback(null, true);
     }
     const error = new Error('Origin not allowed by CORS');
@@ -41,18 +46,7 @@ app.use(cors({
 
 app.use(express.json());
 
-app.get('/', (_req, res) => {
-  res.json({
-    name: 'Invoice Generator API',
-    status: 'ok',
-    endpoints: {
-      health: 'GET /api/health',
-      auth: '/api/auth',
-      clients: '/api/clients',
-      invoices: '/api/invoices',
-    },
-  });
-});
+app.get('/', (_req, res) => res.redirect(frontendOrigin));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/clients', clientRoutes);
