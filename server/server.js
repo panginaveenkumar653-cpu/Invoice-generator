@@ -21,7 +21,21 @@ const allowedOrigins = (process.env.ALLOWED_ORIGIN || '')
   .filter(Boolean);
 const allowAllInDevelopment = process.env.NODE_ENV !== 'production' && allowedOrigins.length === 0;
 
-app.use(cors())
+const deployedFrontendOrigin = 'https://invoice-generator-frontend-ru47.onrender.com';
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowAllInDevelopment) return callback(null, true);
+
+    const normalizedOrigin = normalizeOrigin(origin);
+    if (allowedOrigins.includes(normalizedOrigin) || normalizedOrigin === deployedFrontendOrigin) {
+      return callback(null, true);
+    }
+    return callback(new Error('Origin not allowed by CORS'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
 
 app.use(express.json());
 
