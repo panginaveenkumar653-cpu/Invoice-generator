@@ -4,7 +4,7 @@ This project deploys the Express API to Render and the Vite client to Vercel. Pu
 
 ## Run locally
 
-Node.js 20 or newer is required. Open two terminals in the repository:
+Node.js 20.19 or newer is required. Open two terminals in the repository:
 
 ```powershell
 cd server
